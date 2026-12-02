@@ -83,7 +83,7 @@ class AnthropicLLM:
         )
         if tool_choice and tool_choice.get("type") in ("auto", "none"):
             kwargs["tool_choice"] = tool_choice
-        # Forced choices ("any" / "tool") are rejected by current Claude models; the stage
+        # Forced choices ("any" / "tool") are rejected by current Anthropic models; the stage
         # prompt names the required tool and the agent loop enforces it instead.
         if metadata and metadata.get("user_id"):
             kwargs["metadata"] = {"user_id": str(metadata["user_id"])}
