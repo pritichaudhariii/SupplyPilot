@@ -1,0 +1,760 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SupplyPilot</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --border: #e3e6ea;
+    --border-strong: #cfd4da;
+    --text: #1f2429;
+    --muted: #6b7280;
+    --faint: #9aa1ab;
+    --accent: #2457a6;
+    --accent-bg: #eef3fb;
+    --row-hover: #f9fafb;
+    --green: #1f7a3f; --green-bg: #e7f5ec;
+    --amber: #9a6400; --amber-bg: #fff4d6;
+    --red: #b42318;   --red-bg: #fdecea;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--text); background: var(--bg);
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font: inherit; }
+  code, .mono { font-family: var(--mono); font-size: 12px; }
+
+  header {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+  }
+  .brand { font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+  .brand .sub { color: var(--muted); font-weight: 400; margin-left: 8px; font-size: 13px; }
+  .meta { color: var(--muted); display: flex; align-items: center; gap: 14px; }
+  .meta code { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); margin-right: 6px; vertical-align: 1px; }
+  .dot.ok { background: var(--green); }
+  .dot.bad { background: var(--red); }
+
+  .layout {
+    display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 16px;
+    padding: 16px 20px 40px; max-width: 1480px; margin: 0 auto;
+  }
+  .layout > section, .layout > aside { min-width: 0; }
+  @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; margin-bottom: 16px; }
+  .panel-head {
+    display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--border);
+  }
+  .panel-head h2 { font-size: 13px; font-weight: 600; margin: 0; text-transform: uppercase; letter-spacing: .04em; color: #374151; }
+  .panel-head .count { color: var(--muted); }
+  .panel-head .spacer { flex: 1; }
+  .toggle { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; user-select: none; }
+  .toggle input { margin: 0; }
+
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: middle; }
+  th { font-weight: 500; color: var(--muted); font-size: 12px; background: #fafbfc; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody tr:hover { background: var(--row-hover); }
+  tbody tr:last-child td { border-bottom: 0; }
+  .empty { padding: 22px 14px; color: var(--muted); text-align: center; }
+
+  .chip {
+    display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 500;
+    border: 1px solid var(--border-strong); color: var(--muted); background: #fff; line-height: 1.5; white-space: nowrap;
+  }
+  .chip.green { color: var(--green); background: var(--green-bg); border-color: #bfe3cb; }
+  .chip.amber { color: var(--amber); background: var(--amber-bg); border-color: #f1d98a; }
+  .chip.red   { color: var(--red);   background: var(--red-bg);   border-color: #f3b9b3; }
+  .chip.blue  { color: var(--accent); background: var(--accent-bg); border-color: #c6d6ef; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--border-strong); background: #fff; color: var(--text); line-height: 1.4;
+  }
+  .btn:hover { background: var(--row-hover); border-color: #b7bec7; }
+  .btn:disabled { opacity: .55; cursor: default; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #1e4a8e; }
+  .btn.approve { color: var(--green); border-color: #bfe3cb; background: var(--green-bg); }
+  .btn.approve:hover { background: #d8eedf; }
+  .btn.reject { color: var(--red); border-color: #f3b9b3; background: var(--red-bg); }
+  .btn.reject:hover { background: #fadbd7; }
+  .btn.small { padding: 2px 8px; font-size: 12px; }
+  .btn.icon { padding: 2px 7px; }
+  .link { background: none; border: 0; padding: 0; color: var(--accent); cursor: pointer; font-family: var(--mono); font-size: 12px; }
+  .link:hover { text-decoration: underline; }
+
+  /* approval cards */
+  .cards { padding: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .card { border: 1px solid var(--border); border-radius: 6px; padding: 10px 12px; background: #fff; }
+  .card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .card-head .tool { font-weight: 600; }
+  .card-head .when { color: var(--faint); font-size: 12px; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 3px 12px; margin: 6px 0; }
+  .kv dt { color: var(--muted); margin: 0; }
+  .kv dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .reason { color: var(--muted); margin: 6px 0 8px; font-size: 12.5px; }
+  .card-actions { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+  .card-actions input {
+    flex: 1; min-width: 0; font: inherit; padding: 4px 8px; border: 1px solid var(--border-strong); border-radius: 6px;
+  }
+  .card-actions input:focus { outline: 2px solid var(--accent-bg); border-color: var(--accent); }
+
+  /* run drawer */
+  .overlay { position: fixed; inset: 0; background: rgba(20, 24, 30, .25); z-index: 20; }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; width: min(680px, 100vw); z-index: 21;
+    background: var(--panel); border-left: 1px solid var(--border); box-shadow: -8px 0 24px rgba(0,0,0,.08);
+    display: flex; flex-direction: column;
+  }
+  .drawer-head { display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-bottom: 1px solid var(--border); }
+  .drawer-head h3 { margin: 0; font-size: 14px; font-weight: 600; }
+  .drawer-head .spacer { flex: 1; }
+  .drawer-body { overflow: auto; padding: 14px 18px 30px; }
+  .section { margin-bottom: 18px; }
+  .section h4 {
+    margin: 0 0 8px; font-size: 11.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+  }
+  .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 14px; }
+  .fact .label { color: var(--muted); font-size: 11.5px; }
+  .fact .value { font-size: 13.5px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  ul.plain { margin: 0; padding-left: 18px; }
+  ul.plain li { margin: 2px 0; }
+  .para { margin: 0; white-space: pre-wrap; }
+  .note { color: var(--muted); }
+
+  .timeline { border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .tl-row { display: grid; grid-template-columns: 56px 1fr auto auto; gap: 10px; padding: 7px 10px; border-bottom: 1px solid var(--border); align-items: start; }
+  .tl-row:last-child { border-bottom: 0; }
+  .tl-row .stage { color: var(--faint); font-size: 11.5px; padding-top: 2px; }
+  .tl-row .name { font-weight: 500; }
+  .tl-row .ms { color: var(--faint); font-variant-numeric: tabular-nums; font-size: 12px; padding-top: 2px; }
+  .compact { color: var(--muted); font-family: var(--mono); font-size: 11.5px; margin-top: 3px; overflow-wrap: anywhere; }
+  .compact.err { color: var(--red); }
+  details.more { margin-top: 3px; }
+  details.more summary { cursor: pointer; color: var(--accent); font-size: 11.5px; list-style: none; }
+  details.more summary::-webkit-details-marker { display: none; }
+  details.more pre {
+    margin: 4px 0 0; padding: 8px; background: #fafbfc; border: 1px solid var(--border); border-radius: 4px;
+    font-size: 11.5px; max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .audit td { white-space: normal; }
+  .audit td:first-child { color: var(--faint); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 30;
+    background: #1f2429; color: #fff; padding: 8px 14px; border-radius: 6px; max-width: 80vw;
+    box-shadow: 0 6px 20px rgba(0,0,0,.18);
+  }
+  .toast.error { background: var(--red); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">SupplyPilot <span class="sub">planner dashboard</span></div>
+  <div class="meta" id="health"><span class="dot"></span>connecting…</div>
+</header>
+
+<main class="layout">
+  <section>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Network position</h2>
+        <span class="count" id="statusCount"></span>
+        <span class="spacer"></span>
+        <label class="toggle"><input type="checkbox" id="atRiskOnly"> At risk only</label>
+      </div>
+      <div id="statusTable" class="scroll"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Recent runs</h2>
+        <span class="count" id="runsCount"></span>
+      </div>
+      <div id="runsTable" class="scroll"></div>
+    </div>
+  </section>
+
+  <aside>
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Approval queue</h2>
+        <span class="count" id="approvalsCount"></span>
+      </div>
+      <div id="approvalsList"></div>
+    </div>
+  </aside>
+</main>
+
+<div class="overlay" id="overlay" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-label="Run details">
+  <div class="drawer-head">
+    <h3 id="drawerTitle">Run</h3>
+    <span id="drawerChips"></span>
+    <span class="spacer"></span>
+    <button class="btn small" id="drawerRefresh" title="Reload this run">Refresh</button>
+    <button class="btn small icon" id="drawerClose" title="Close (Esc)">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const REFRESH_MS = 10000;
+  const ACTOR = "planner";
+
+  const state = {
+    status: [], approvals: [], runs: [],
+    atRiskOnly: false,
+    openRun: null, // run_id shown in the drawer
+    busy: new Set(), // keys of in-flight actions ("plan:SKU@DC", "decide:apr-…")
+    refreshing: false,
+    refreshAgain: false,
+    notes: {}, // approval_id -> note draft, so a refresh never wipes what the planner typed
+    approvalsSig: "", // what the queue was last rendered from
+    runSig: "", // what the drawer was last rendered from
+  };
+
+  // ---------------------------------------------------------------- helpers
+
+  const $ = (id) => document.getElementById(id);
+
+  function el(tag, attrs, ...children) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v == null || v === false) continue;
+        if (k === "class") node.className = v;
+        else if (k === "text") node.textContent = v;
+        else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2), v);
+        else if (k === "html") node.innerHTML = v;
+        else node.setAttribute(k, v === true ? "" : v);
+      }
+    }
+    for (const c of children.flat()) {
+      if (c == null || c === false) continue;
+      node.append(c.nodeType ? c : document.createTextNode(String(c)));
+    }
+    return node;
+  }
+
+  function replace(container, ...children) {
+    container.replaceChildren(...children.flat().filter(Boolean));
+  }
+
+  async function api(path, options) {
+    const res = await fetch(path, Object.assign({ headers: { "Accept": "application/json" } }, options || {}));
+    let body = null;
+    const text = await res.text();
+    try { body = text ? JSON.parse(text) : null; } catch (_) { body = text; }
+    if (!res.ok) {
+      const detail = body && typeof body === "object" && body.detail ? body.detail : (typeof body === "string" ? body : res.statusText);
+      const err = new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+      err.status = res.status;
+      throw err;
+    }
+    return body;
+  }
+
+  function postJson(path, payload) {
+    return api(path, { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" },
+                       body: JSON.stringify(payload) });
+  }
+
+  let toastTimer = null;
+  function toast(message, isError) {
+    const t = $("toast");
+    t.textContent = message;
+    t.className = "toast" + (isError ? " error" : "");
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { t.hidden = true; }, isError ? 7000 : 3500);
+  }
+
+  function fmtNum(n) {
+    if (n == null || n === "") return "—";
+    return Number(n).toLocaleString(undefined, { maximumFractionDigits: 2 });
+  }
+
+  function fmtTime(iso) {
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (isNaN(d)) return String(iso);
+    return d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
+
+  function ago(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    if (isNaN(d)) return "";
+    const s = Math.max(0, Math.round((Date.now() - d.getTime()) / 1000));
+    if (s < 60) return s + "s ago";
+    if (s < 3600) return Math.round(s / 60) + " min ago";
+    if (s < 86400) return Math.round(s / 3600) + " h ago";
+    return Math.round(s / 86400) + " d ago";
+  }
+
+  function timeNode(iso) {
+    return el("span", { title: iso || "", class: "when" }, iso ? (fmtTime(iso) + " · " + ago(iso)) : "—");
+  }
+
+  function pct(x) { return x == null ? "—" : Math.round(Number(x) * 100) + "%"; }
+
+  // One line "k=v · k=v" for arguments / results; the full JSON stays behind a toggle.
+  function compact(obj, max) {
+    max = max || 140;
+    if (obj == null) return "";
+    if (typeof obj !== "object") return String(obj);
+    const parts = [];
+    for (const [k, v] of Object.entries(obj)) {
+      if (v == null) continue;
+      let s;
+      if (Array.isArray(v)) s = v.length + " item" + (v.length === 1 ? "" : "s");
+      else if (typeof v === "object") s = "{" + Object.keys(v).length + "}";
+      else if (typeof v === "number") s = Number.isInteger(v) ? String(v) : v.toFixed(2);
+      else s = String(v);
+      parts.push(k + "=" + s);
+    }
+    let line = parts.join(" · ");
+    if (line.length > max) line = line.slice(0, max - 1) + "…";
+    return line;
+  }
+
+  function compactNode(label, obj, isError) {
+    if (obj == null || (typeof obj === "object" && Object.keys(obj).length === 0)) return null;
+    const line = el("div", { class: "compact" + (isError ? " err" : "") }, label ? label + ": " : "", compact(obj));
+    if (typeof obj !== "object") return line;
+    const more = el("details", { class: "more" },
+      el("summary", {}, "full " + (label || "payload")),
+      el("pre", {}, JSON.stringify(obj, null, 1)));
+    return el("div", {}, line, more);
+  }
+
+  // ---------------------------------------------------------------- chips
+
+  function riskFromStockout(week) {
+    if (week == null) return "none";
+    if (week <= 1) return "critical";
+    if (week <= 4) return "high";
+    return "low";
+  }
+
+  function riskChip(risk) {
+    const cls = { none: "green", low: "amber", high: "red", critical: "red" }[risk] || "";
+    const label = risk === "none" ? "covered" : (risk || "—");
+    return el("span", { class: "chip " + cls }, label);
+  }
+
+  function runStatusChip(status) {
+    const cls = { completed: "green", paused: "amber", running: "blue", failed: "red" }[status] || "";
+    return el("span", { class: "chip " + cls }, status === "paused" ? "awaiting approval" : (status || "—"));
+  }
+
+  function callStatusChip(status) {
+    const cls = { ok: "green", error: "red", blocked: "amber", pending_approval: "amber", rejected: "red" }[status] || "";
+    return el("span", { class: "chip " + cls }, (status || "—").replace("_", " "));
+  }
+
+  function decisionLabel(d) {
+    return d ? String(d).replace(/_/g, " ") : "—";
+  }
+
+  function runLink(runId) {
+    return el("button", { class: "link", type: "button", title: "Open run", onclick: () => openRun(runId) }, runId);
+  }
+
+  // ---------------------------------------------------------------- network position
+
+  function renderStatus() {
+    const container = $("statusTable");
+    let rows = state.status.slice();
+    rows.sort((a, b) => {
+      const aw = a.stockout_week == null ? Infinity : a.stockout_week;
+      const bw = b.stockout_week == null ? Infinity : b.stockout_week;
+      if (aw !== bw) return aw - bw;
+      if (a.weeks_of_cover !== b.weeks_of_cover) return a.weeks_of_cover - b.weeks_of_cover;
+      return (a.sku + a.dc).localeCompare(b.sku + b.dc);
+    });
+    const atRisk = rows.filter(r => r.stockout_week != null).length;
+    if (state.atRiskOnly) rows = rows.filter(r => r.stockout_week != null);
+    $("statusCount").textContent = state.status.length
+      ? `${state.status.length} items · ${atRisk} at risk` : "";
+
+    if (!state.status.length) {
+      replace(container, el("div", { class: "empty" }, "No inventory loaded. Run `supplypilot init` to generate a world."));
+      return;
+    }
+    if (!rows.length) {
+      replace(container, el("div", { class: "empty" }, "Nothing at risk in the horizon."));
+      return;
+    }
+    const body = el("tbody", {}, rows.map(r => {
+      const key = "plan:" + r.sku + "@" + r.dc;
+      const busy = state.busy.has(key);
+      return el("tr", {},
+        el("td", {}, riskChip(riskFromStockout(r.stockout_week))),
+        el("td", { class: "mono" }, r.sku),
+        el("td", { class: "mono" }, r.dc),
+        el("td", { class: "num" }, fmtNum(r.on_hand)),
+        el("td", { class: "num" }, fmtNum(r.on_order)),
+        el("td", { class: "num" }, fmtNum(r.weeks_of_cover)),
+        el("td", { class: "num" }, r.stockout_week == null ? "—" : "wk " + r.stockout_week),
+        el("td", { style: "text-align:right" },
+          el("button", { class: "btn small primary", type: "button", disabled: busy,
+                         onclick: () => planItem(r.sku, r.dc) }, busy ? "Planning…" : "Plan")));
+    }));
+    replace(container, el("table", {},
+      el("thead", {}, el("tr", {},
+        el("th", {}, "Risk"), el("th", {}, "SKU"), el("th", {}, "DC"),
+        el("th", { class: "num" }, "On hand"), el("th", { class: "num" }, "On order"),
+        el("th", { class: "num", title: "Weeks of cover" }, "Cover (wk)"), el("th", { class: "num" }, "Stockout"), el("th", {}, ""))),
+      body));
+  }
+
+  async function planItem(sku, dc) {
+    const key = "plan:" + sku + "@" + dc;
+    if (state.busy.has(key)) return;
+    state.busy.add(key);
+    renderStatus();
+    try {
+      const outcome = await postJson("/plan", { sku, dc });
+      const status = outcome.status === "awaiting_approval" ? "awaiting approval" : outcome.status;
+      toast(`Planned ${sku} @ ${dc}: ${status}` + (outcome.decision ? ` · ${decisionLabel(outcome.decision)}` : ""));
+      await openRun(outcome.run_id);
+    } catch (err) {
+      toast("Plan failed: " + err.message, true);
+    } finally {
+      state.busy.delete(key);
+      refreshAll();
+    }
+  }
+
+  // ---------------------------------------------------------------- approvals
+
+  function approvalCard(a, withNote) {
+    const args = a.arguments || {};
+    const key = "decide:" + a.approval_id;
+    const busy = state.busy.has(key);
+    const note = el("input", { type: "text", placeholder: "Note (optional)", "aria-label": "Decision note",
+                               value: state.notes[a.approval_id] || "",
+                               oninput: (e) => { state.notes[a.approval_id] = e.target.value; } });
+    const facts = el("dl", { class: "kv" });
+    const add = (k, v) => { if (v != null && v !== "") facts.append(el("dt", {}, k), el("dd", {}, v)); };
+    add("Run", runLink(a.run_id));
+    add("Item", el("span", { class: "mono" }, `${a.sku} @ ${a.dc}`));
+    add("Quantity", fmtNum(args.quantity));
+    if (args.supplier) add("Supplier", el("span", { class: "mono" }, args.supplier));
+    if (args.from_dc) add("From DC", el("span", { class: "mono" }, args.from_dc));
+    add("To DC", el("span", { class: "mono" }, args.dc || a.dc));
+    if (args.simulated_plan_id) add("Plan id", el("span", { class: "mono" }, args.simulated_plan_id));
+    add("Requested", timeNode(a.requested_at));
+
+    const decide = async (approve) => {
+      if (state.busy.has(key)) return;
+      state.busy.add(key);
+      renderApprovals();
+      try {
+        const res = await postJson(`/approvals/${encodeURIComponent(a.approval_id)}/decide`,
+          { approve, actor: ACTOR, note: note.value.trim() || null });
+        const runStatus = res.run ? res.run.status : null;
+        toast(`${approve ? "Approved" : "Rejected"} ${a.tool_name.replace(/_/g, " ")} for ${a.sku} @ ${a.dc}` +
+              (runStatus ? ` · run ${runStatus === "awaiting_approval" ? "still awaiting approval" : runStatus}` : ""));
+        delete state.notes[a.approval_id];
+      } catch (err) {
+        toast("Decision failed: " + err.message, true);
+      } finally {
+        state.busy.delete(key);
+        await refreshAll();
+      }
+    };
+
+    return el("div", { class: "card" },
+      el("div", { class: "card-head" },
+        el("span", { class: "tool" }, a.tool_name.replace(/_/g, " ")),
+        el("span", { class: "chip amber" }, "pending")),
+      facts,
+      args.reason ? el("div", { class: "reason" }, args.reason) : null,
+      el("div", { class: "card-actions" },
+        withNote === false ? null : note,
+        el("button", { class: "btn small approve", type: "button", disabled: busy, onclick: () => decide(true) }, busy ? "…" : "Approve"),
+        el("button", { class: "btn small reject", type: "button", disabled: busy, onclick: () => decide(false) }, busy ? "…" : "Reject")));
+  }
+
+  function renderApprovals(force) {
+    const container = $("approvalsList");
+    const items = state.approvals.slice().sort((a, b) => String(a.requested_at).localeCompare(String(b.requested_at)));
+    const sig = JSON.stringify([items.map(a => a.approval_id), [...state.busy]]);
+    if (!force && sig === state.approvalsSig) return;
+    state.approvalsSig = sig;
+    $("approvalsCount").textContent = items.length ? `${items.length} pending` : "";
+    if (!items.length) {
+      replace(container, el("div", { class: "empty" }, "No pending approvals."));
+      return;
+    }
+    replace(container, el("div", { class: "cards" }, items.map(a => approvalCard(a))));
+  }
+
+  // ---------------------------------------------------------------- recent runs
+
+  function renderRuns() {
+    const container = $("runsTable");
+    const runs = state.runs;
+    $("runsCount").textContent = runs.length ? `${runs.length} shown` : "";
+    if (!runs.length) {
+      replace(container, el("div", { class: "empty" }, "No runs yet. Press Plan on an item to start one."));
+      return;
+    }
+    replace(container, el("table", {},
+      el("thead", {}, el("tr", {},
+        el("th", {}, "Run"), el("th", {}, "Item"), el("th", {}, "Status"), el("th", {}, "Stage"),
+        el("th", {}, "Risk"), el("th", {}, "Decision"), el("th", { class: "num" }, "Pending"), el("th", {}, "Started"))),
+      el("tbody", {}, runs.map(r => el("tr", {},
+        el("td", {}, runLink(r.run_id)),
+        el("td", { class: "mono" }, `${r.sku} @ ${r.dc}`),
+        el("td", {}, runStatusChip(r.status)),
+        el("td", {}, r.stage || "—"),
+        el("td", {}, r.risk ? riskChip(r.risk) : "—"),
+        el("td", {}, decisionLabel(r.decision)),
+        el("td", { class: "num" }, r.pending_approvals ? String(r.pending_approvals) : "—"),
+        el("td", {}, timeNode(r.started_at)))))));
+  }
+
+  // ---------------------------------------------------------------- run drawer
+
+  async function openRun(runId) {
+    state.openRun = runId;
+    state.runSig = "";
+    $("overlay").hidden = false;
+    $("drawer").hidden = false;
+    $("drawerTitle").textContent = runId;
+    replace($("drawerChips"));
+    replace($("drawerBody"), el("div", { class: "empty" }, "Loading…"));
+    await loadRun(runId);
+  }
+
+  function closeDrawer() {
+    state.openRun = null;
+    $("overlay").hidden = true;
+    $("drawer").hidden = true;
+  }
+
+  async function loadRun(runId) {
+    let run, trace = [];
+    try {
+      run = await api(`/runs/${encodeURIComponent(runId)}`);
+    } catch (err) {
+      if (state.openRun === runId) {
+        replace($("drawerBody"), el("div", { class: "empty" }, "Could not load run: " + err.message));
+      }
+      return;
+    }
+    try {
+      trace = await api(`/runs/${encodeURIComponent(runId)}/trace`);
+      if (!Array.isArray(trace)) trace = [];
+    } catch (_) {
+      trace = [];
+    }
+    if (state.openRun !== runId) return; // user moved on while we were fetching
+    const pendingHere = state.approvals.filter(a => a.run_id === runId);
+    const sig = JSON.stringify([run, trace, pendingHere.map(a => a.approval_id), [...state.busy]]);
+    if (sig === state.runSig) return; // nothing changed; keep scroll, open toggles and note drafts
+    state.runSig = sig;
+    const body = $("drawerBody");
+    const scroll = body.scrollTop;
+    renderRun(run, trace, pendingHere);
+    body.scrollTop = scroll;
+  }
+
+  function fact(label, value) {
+    return el("div", { class: "fact" }, el("div", { class: "label" }, label), el("div", { class: "value" }, value == null ? "—" : value));
+  }
+
+  function renderRun(run, trace, pendingHere) {
+    const assess = (run.stage_outputs && run.stage_outputs.assess) || {};
+    const plan = (run.stage_outputs && run.stage_outputs.plan) || {};
+    const decision = plan.decision || (run.flags && run.flags.escalated ? "escalate" : null);
+
+    $("drawerTitle").textContent = `${run.run_id} · ${run.sku} @ ${run.dc}`;
+    replace($("drawerChips"), runStatusChip(run.status), el("span", { class: "chip" }, "stage: " + run.stage));
+
+    const sections = [];
+
+    sections.push(el("div", { class: "section" },
+      el("div", { class: "facts" },
+        fact("Risk", assess.risk ? riskChip(assess.risk) : null),
+        fact("Stockout week", assess.stockout_week == null ? (assess.risk ? "none" : null) : "wk " + assess.stockout_week),
+        fact("Weeks of cover", assess.weeks_of_cover == null ? null : fmtNum(assess.weeks_of_cover)),
+        fact("Direction", decisionLabel(assess.recommended_direction)),
+        fact("Decision", decisionLabel(decision)),
+        fact("Confidence", plan.confidence == null ? null : pct(plan.confidence)),
+        fact("Service level", plan.expected_service_level == null ? null : pct(plan.expected_service_level)),
+        fact("Expected cost", plan.expected_total_cost == null ? null : "$" + fmtNum(plan.expected_total_cost)),
+        fact("Tokens in / out", `${fmtNum(run.input_tokens)} / ${fmtNum(run.output_tokens)}`),
+        fact("Iterations", String(run.iterations)),
+        fact("Started", el("span", { title: run.started_at }, fmtTime(run.started_at))),
+        fact("Finished", run.finished_at ? el("span", { title: run.finished_at }, fmtTime(run.finished_at)) : "—"))));
+
+    if (run.error) {
+      sections.push(el("div", { class: "section" }, el("h4", {}, "Error"), el("p", { class: "para", style: "color:var(--red)" }, run.error)));
+    }
+
+    if (run.flags && Object.keys(run.flags).length) {
+      sections.push(el("div", { class: "section" }, el("h4", {}, "Flags"),
+        el("div", { class: "compact" }, compact(run.flags, 400))));
+    }
+
+    sections.push(el("div", { class: "section" }, el("h4", {}, "Drivers"),
+      assess.drivers && assess.drivers.length
+        ? el("ul", { class: "plain" }, assess.drivers.map(d => el("li", {}, d)))
+        : el("div", { class: "note" }, run.stage === "assess" && run.status !== "completed" ? "Assessment in progress." : "No assessment recorded.")));
+
+    sections.push(el("div", { class: "section" }, el("h4", {}, "Context from notes"),
+      assess.context_from_notes && assess.context_from_notes.length
+        ? el("ul", { class: "plain" }, assess.context_from_notes.map(d => el("li", {}, d)))
+        : el("div", { class: "note" }, "Nothing from the notes changed the plan.")));
+
+    sections.push(el("div", { class: "section" }, el("h4", {}, "Rationale"),
+      plan.rationale
+        ? el("div", {}, el("p", { class: "para" }, plan.rationale),
+            plan.chosen_plan_id ? el("div", { class: "compact" }, "chosen plan: " + plan.chosen_plan_id) : null)
+        : el("div", { class: "note" }, run.status === "paused" ? "Waiting on approval before the plan is submitted." : "No plan submitted.")));
+
+    const actions = run.proposed_actions || [];
+    sections.push(el("div", { class: "section" }, el("h4", {}, "Proposed actions"),
+      actions.length
+        ? el("table", {},
+            el("thead", {}, el("tr", {}, el("th", {}, "Kind"), el("th", {}, "SKU"), el("th", {}, "To"), el("th", {}, "Source"), el("th", { class: "num" }, "Qty"))),
+            el("tbody", {}, actions.map(a => el("tr", {},
+              el("td", {}, decisionLabel(a.kind)), el("td", { class: "mono" }, a.sku), el("td", { class: "mono" }, a.to_dc),
+              el("td", { class: "mono" }, a.source), el("td", { class: "num" }, fmtNum(a.quantity))))))
+        : el("div", { class: "note" }, "No orders proposed.")));
+
+    if (pendingHere.length) {
+      sections.push(el("div", { class: "section" }, el("h4", {}, `Pending approvals (${pendingHere.length})`),
+        el("div", { class: "cards", style: "padding:0" }, pendingHere.map(a => approvalCard(a)))));
+    }
+
+    const calls = run.tool_calls || [];
+    sections.push(el("div", { class: "section" }, el("h4", {}, `Tool calls (${calls.length})`),
+      calls.length
+        ? el("div", { class: "timeline" }, calls.map(c => el("div", { class: "tl-row" },
+            el("div", { class: "stage" }, c.stage),
+            el("div", {},
+              el("div", { class: "name" }, c.tool_name),
+              compactNode("args", c.arguments),
+              c.error ? el("div", { class: "compact err" }, c.error) : compactNode("result", c.result)),
+            callStatusChip(c.status),
+            el("div", { class: "ms" }, c.latency_ms == null ? "" : c.latency_ms + " ms"))))
+        : el("div", { class: "note" }, "No tool calls yet.")));
+
+    sections.push(el("div", { class: "section" }, el("h4", {}, `Trace spans (${trace.length})`),
+      trace.length
+        ? el("div", { class: "timeline" }, trace.map(s => {
+            const detail = {};
+            for (const [k, v] of Object.entries(s)) {
+              if (!["run_id", "name", "kind", "at", "latency_ms", "input"].includes(k)) detail[k] = v;
+            }
+            return el("div", { class: "tl-row" },
+              el("div", { class: "stage", title: s.at }, fmtTime(s.at)),
+              el("div", {},
+                el("div", { class: "name" }, s.name, el("span", { class: "note" }, " · " + s.kind)),
+                compactNode(null, detail, Boolean(s.error))),
+              el("span", { class: "chip " + (s.error ? "red" : (s.name === "tool_blocked" ? "amber" : "")) },
+                s.error ? "error" : s.kind),
+              el("div", { class: "ms" }, s.latency_ms == null ? "" : s.latency_ms + " ms"));
+          }))
+        : el("div", { class: "note" }, "No trace recorded for this run (tracing off or in-memory store).")));
+
+    const audit = run.audit || [];
+    sections.push(el("div", { class: "section" }, el("h4", {}, `Audit trail (${audit.length})`),
+      audit.length
+        ? el("table", { class: "audit" }, el("tbody", {}, audit.map(a => el("tr", {},
+            el("td", { title: a.at }, fmtTime(a.at)),
+            el("td", {}, a.actor),
+            el("td", {}, a.action.replace(/_/g, " ")),
+            el("td", {}, el("span", { class: "compact" }, compact(a.details, 160)))))))
+        : el("div", { class: "note" }, "Nothing in the audit trail.")));
+
+    replace($("drawerBody"), sections);
+  }
+
+  // ---------------------------------------------------------------- refresh
+
+  async function loadHealth() {
+    const node = $("health");
+    try {
+      const h = await api("/health");
+      replace(node,
+        el("span", {}, el("span", { class: "dot ok" }), "backend ", el("code", {}, h.backend || "?")),
+        el("span", {}, "model ", el("code", {}, h.model || "—")),
+        el("span", { id: "refreshedAt", title: "Auto-refreshes every 10 s" }, "updated " + fmtTime(new Date().toISOString())));
+    } catch (err) {
+      replace(node, el("span", {}, el("span", { class: "dot bad" }), "API unreachable: " + err.message));
+    }
+  }
+
+  // A refresh requested while one is in flight runs right after it, so a decision or a new
+  // plan never lands between an older fetch and its render.
+  async function refreshAll() {
+    if (state.refreshing) { state.refreshAgain = true; return; }
+    state.refreshing = true;
+    try {
+      const [status, approvals, runs] = await Promise.all([
+        api("/status").catch(err => { toast("Status: " + err.message, true); return state.status; }),
+        api("/approvals?pending=true").catch(() => state.approvals),
+        api("/runs").catch(() => state.runs),
+      ]);
+      state.status = Array.isArray(status) ? status : [];
+      state.approvals = Array.isArray(approvals) ? approvals : [];
+      state.runs = Array.isArray(runs) ? runs : [];
+      renderStatus();
+      renderApprovals();
+      renderRuns();
+      await loadHealth();
+      if (state.openRun) await loadRun(state.openRun);
+    } finally {
+      state.refreshing = false;
+      if (state.refreshAgain) { state.refreshAgain = false; await refreshAll(); }
+    }
+  }
+
+  // ---------------------------------------------------------------- wiring
+
+  $("atRiskOnly").addEventListener("change", (e) => { state.atRiskOnly = e.target.checked; renderStatus(); });
+  $("drawerClose").addEventListener("click", closeDrawer);
+  $("overlay").addEventListener("click", closeDrawer);
+  $("drawerRefresh").addEventListener("click", () => { if (state.openRun) loadRun(state.openRun); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && state.openRun) closeDrawer(); });
+
+  // Deep link: #run-xxxx opens that run on load.
+  if (location.hash.startsWith("#run-")) {
+    const id = location.hash.slice(1);
+    refreshAll().then(() => openRun(id));
+  } else {
+    refreshAll();
+  }
+  setInterval(() => { if (!document.hidden) refreshAll(); }, REFRESH_MS);
+})();
+</script>
+</body>
+</html>

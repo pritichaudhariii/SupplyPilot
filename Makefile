@@ -19,8 +19,9 @@ eval:
 
 ## Same scenarios across models; add -c anthropic / -c openai once keys are set
 compare:
-	supplypilot compare -c heuristic -c ollama:qwen3:4b -c gemini:gemini-3.5-flash-lite
+	supplypilot compare -c heuristic -c gemini:gemini-3.5-flash-lite
 
+## API + planner dashboard at http://127.0.0.1:8000
 api:
 	uvicorn supplypilot.api:create_app --factory --reload
 

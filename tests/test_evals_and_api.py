@@ -55,3 +55,39 @@ def test_api_plan_approve_resume(settings, store):
         assert decided["approval"]["status"] == "approved" and decided["run"]["status"] == "completed"
         assert client.get(f"/runs/{outcome['run_id']}").json()["status"] == "completed"
     assert client.post("/plan", json={"sku": "SKU-999", "dc": "DC-EAST"}).status_code == 404
+
+
+def test_api_serves_dashboard(settings, store):
+    client = TestClient(create_app(settings, store))
+    res = client.get("/")
+    assert res.status_code == 200
+    assert res.headers["content-type"].startswith("text/html")
+    assert "SupplyPilot" in res.text and "/approvals" in res.text and "/runs" in res.text
+
+
+def test_api_lists_runs_and_serves_trace(settings, store):
+    client = TestClient(create_app(settings, store))
+    assert client.get("/runs").json() == []
+    at_risk = next(i for i in client.get("/status").json() if i["stockout_week"] is not None)
+    outcome = client.post("/plan", json={"sku": at_risk["sku"], "dc": at_risk["dc"]}).json()
+
+    runs = client.get("/runs").json()
+    assert [r["run_id"] for r in runs] == [outcome["run_id"]]
+    summary = runs[0]
+    assert summary["sku"] == at_risk["sku"] and summary["dc"] == at_risk["dc"]
+    assert summary["status"] in ("paused", "completed") and summary["stage"] in ("assess", "plan")
+    assert summary["risk"] in ("low", "high", "critical") and summary["started_at"]
+    assert summary["pending_approvals"] == len(outcome["pending_approvals"])
+    assert set(summary) >= {"run_id", "sku", "dc", "status", "stage", "decision", "started_at", "pending_approvals"}
+
+    # Newest first: a second run lands at the top.
+    second = client.post("/plan", json={"sku": at_risk["sku"], "dc": at_risk["dc"]}).json()
+    assert client.get("/runs").json()[0]["run_id"] == second["run_id"]
+    assert len(client.get("/runs?limit=1").json()) == 1
+
+    # A known run with no spans on disk (in-memory store, tracing off) answers with an empty
+    # list; an unknown run is a 404.
+    trace = client.get(f"/runs/{outcome['run_id']}/trace")
+    assert trace.status_code == 200 and trace.json() == []
+    assert client.get("/runs/run-doesnotexist/trace").status_code == 404
+    assert client.get("/runs/run-doesnotexist").status_code == 404

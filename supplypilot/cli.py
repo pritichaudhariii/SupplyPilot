@@ -183,13 +183,20 @@ def approvals_list() -> None:
     if not pending:
         console.print("[green]No pending approvals.[/]")
         return
-    t = Table(title="Pending approvals", box=box.SIMPLE_HEAVY)
-    for col in ("id", "run", "item", "tool", "arguments", "requested"):
-        t.add_column(col)
+    t = Table(title="Pending approvals", box=box.SIMPLE_HEAVY, expand=True)
+    for col in ("id", "run", "item", "action", "qty", "route"):
+        t.add_column(col, no_wrap=True, justify="right" if col == "qty" else "left")
+    t.add_column("reason (from the agent)", ratio=1, overflow="fold")
     for a in pending:
-        args = {k: v for k, v in a.arguments.items() if k not in ("sku", "dc")}
-        t.add_row(a.approval_id, a.run_id, f"{a.sku}@{a.dc}", a.tool_name, escape(json.dumps(args)), a.requested_at[:16])
+        args = a.arguments
+        action = {"propose_purchase_order": "[cyan]PURCHASE[/]", "propose_transfer_order": "[magenta]TRANSFER[/]"}.get(
+            a.tool_name, a.tool_name)
+        source = args.get("supplier") or args.get("from_dc") or "-"
+        t.add_row(a.approval_id, a.run_id, f"{a.sku}@{a.dc}", action, str(args.get("quantity", "-")),
+                  f"{source} -> {a.dc}", escape(str(args.get("reason", ""))))
     console.print(t)
+    console.print("[dim]`supplypilot approvals approve <id> --as <you> [--note ...]` places the order and resumes the run; "
+                  "`reject` resumes it without the order.[/]")
 
 
 @approvals_app.command("approve")
