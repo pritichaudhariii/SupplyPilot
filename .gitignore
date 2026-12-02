@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.venv/
+.env
+.supplypilot/
+eval_results.json
+eval_reports/
+ci-comparison.md
