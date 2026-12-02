@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e ".[dev,api]"
+      - name: Unit and workflow tests
+        run: pytest -q
+      - name: Offline scenario eval (heuristic policy)
+        env:
+          SUPPLYPILOT_LLM_BACKEND: heuristic
+        run: supplypilot eval --out eval_results.json
+      - name: Comparison table renders (heuristic only; model rows need keys)
+        env:
+          SUPPLYPILOT_LLM_BACKEND: heuristic
+        run: supplypilot compare -c heuristic --out ci-comparison.md
+      - name: End-to-end demo
+        env:
+          SUPPLYPILOT_LLM_BACKEND: heuristic
+        run: |
+          supplypilot init --force
+          supplypilot status --at-risk
+          supplypilot plan --at-risk
+          supplypilot approvals list
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: |
+            eval_results.json
+            ci-comparison.md

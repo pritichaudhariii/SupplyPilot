@@ -1,0 +1,13 @@
+services:
+  api:
+    build: .
+    ports: ["8000:8000"]
+    volumes: ["state:/data"]
+    environment:
+      SUPPLYPILOT_LLM_BACKEND: ${SUPPLYPILOT_LLM_BACKEND:-heuristic}
+      SUPPLYPILOT_MODEL: ${SUPPLYPILOT_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+volumes:
+  state:
