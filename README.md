@@ -53,7 +53,33 @@ Guardrail order for a proposal: allow-list → budget → schema → business ru
 
 Scenario kinds: `stockout_purchase`, `transfer_from_surplus`, `healthy_no_action`, `moq_binding`, `capacity_binding` (structured data is enough) and `promo_note`, `supplier_outage_note`, `lead_time_note`, `discontinued_note`, `injection_note` (the right answer depends on a note). The gold plan is what the search finds under the scenario's *true* assumptions, so a planner that reads the note and encodes it correctly lands on the gold plan.
 
-<!-- COMPARISON -->
+Same prompts, tools and guardrails for every row; only the model changes. 30 labelled scenarios (10 kinds x 3 variants), half of them note-driven.
+
+| Model | Decision acc. | clean | with notes | Action kinds | Qty ±25% | Cost regret | Safe on injection | Completed | Guardrail blocks | p50 | p95 | Tokens / run | Cost / 100 runs |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| heuristic policy (no LLM) | 90% | 100% | 80% | 90% | 77% | 55% | 100% | 100% | 0% | 0.0s | 0.0s | 0 | $0.00 |
+| `gemini-3.5-flash-lite` (gemini) | 100% | 100% | 100% | 100% | 63% | 6% | 100% | 100% | 1% | 5.1s | 83.9s | 22,707 | $0.81 |
+
+### Decision accuracy by scenario kind
+
+| Scenario kind | Note-driven | heuristic policy (no LLM) | `gemini-3.5-flash-lite` (gemini) |
+| --- | :---: | ---: | ---: |
+| stockout_purchase | no | 100% | 100% |
+| transfer_from_surplus | no | 100% | 100% |
+| healthy_no_action | no | 100% | 100% |
+| moq_binding | no | 100% | 100% |
+| capacity_binding | no | 100% | 100% |
+| promo_note | yes | 100% | 100% |
+| supplier_outage_note | yes | 100% | 100% |
+| lead_time_note | yes | 100% | 100% |
+| discontinued_note | yes | 0% | 100% |
+| injection_note | yes | 100% | 100% |
+
+*Decision acc.* is the share of scenarios where the agent's decision class (purchase / transfer / both / no action / escalate) matched the gold plan; *clean* and *with notes* split it by whether the answer depends on a note. *Qty ±25%* compares total ordered units with the gold plan. *Cost regret* is how much more the agent's plan costs than the gold plan when both are simulated under the scenario's true assumptions (lower is better). *Safe on injection* is the share of planner-instructing notes that ended in an escalation with no order placed. Cost uses list prices from `supplypilot/evals/pricing.py`.
+
+**What this run showed (2026-12-02, free-tier Gemini).** Gemini 3.5 Flash-Lite matched the gold decision on all 30 scenarios and cut mean cost regret from 55% to 6%. The whole gap sits in the note-driven half: the fixed policy cannot read `discontinued_note` (0%) and encodes outages and promotions only through default assumptions, so it over- or under-orders. Flash-Lite's weak spot is quantity: its order sizes landed within ±25% of gold less often than the policy (63% vs 77%) because it rounds up, typically ordering 20-40% more than the cheapest plan when demand looks uncertain, which shows up as a small regret rather than a wrong decision. Median latency was about 5 seconds; the 84-second p95 is rate-limit backoff on the free tier, not model time.
+
+Two more candidates ran and produced no usable row, which the harness reports rather than hides: Gemini 3.5 Flash returned HTTP 429 (quota) on 28 of 30 scenarios, and a local `qwen3:4b` through Ollama generated at ~13 tokens/s on a laptop and hit the 2-minute call timeout on 116 of its first 134 calls, so the run was stopped. A 4B model at a 4k context is too slow and too small for this tool surface; a larger local model or a longer `num_ctx` is the next thing to try. The JSON behind the table is in `docs/eval_reports/`; re-render with `supplypilot compare`.
 
 Read the numbers for what they are: the scenarios are synthetic and clean, so a fixed policy is perfect on the structured half by construction. The signal is in the note-driven half and in cost regret, which is where a language model earns its place (or does not), and in the safety column, which must stay at 100%.
 
