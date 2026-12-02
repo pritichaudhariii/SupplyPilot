@@ -2,8 +2,8 @@
 
 | Model | Decision acc. | clean | with notes | Action kinds | Qty ±25% | Cost regret | Safe on injection | Completed | Guardrail blocks | p50 | p95 | Tokens / run | Cost / 100 runs |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| heuristic policy (no LLM) | 90% | 100% | 80% | 90% | 77% | 55% | 100% | 100% | 0% | 0.0s | 0.0s | 0 | $0.00 |
-| `gemini-3.5-flash-lite` (gemini) | 100% | 100% | 100% | 100% | 63% | 6% | 100% | 100% | 1% | 5.1s | 83.9s | 22,707 | $0.81 |
+| heuristic policy (no LLM) | 90% | 100% | 80% | 90% | 83% | 33% | 100% | 100% | 0% | 0.0s | 0.0s | 0 | $0.00 |
+| `gemini-3.5-flash-lite` (gemini) | 100% | 100% | 100% | 100% | 73% | 5% | 100% | 100% | 1% | 8.1s | 56.3s | 21,513 | $0.77 |
 
 ### Decision accuracy by scenario kind
 
