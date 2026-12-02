@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 import uuid
 from dataclasses import dataclass
 from typing import Any
@@ -34,7 +35,7 @@ class Provider:
 PROVIDERS: dict[str, Provider] = {
     "openai": Provider("openai", None, "OPENAI_API_KEY", "gpt-4.1-mini"),
     "gemini": Provider("gemini", "https://generativelanguage.googleapis.com/v1beta/openai/", "GEMINI_API_KEY",
-                       "gemini-2.5-flash"),
+                       "gemini-3.5-flash-lite"),
     "openrouter": Provider("openrouter", "https://openrouter.ai/api/v1", "OPENROUTER_API_KEY",
                            "deepseek/deepseek-chat-v3-0324"),
     "deepseek": Provider("deepseek", "https://api.deepseek.com/v1", "DEEPSEEK_API_KEY", "deepseek-chat"),
@@ -71,8 +72,23 @@ class OpenAICompatibleLLM:
         if tools:
             kwargs["tools"] = [to_function_tool(t) for t in tools]
             kwargs["tool_choice"] = to_tool_choice(tool_choice)
-        response = self._client.chat.completions.create(**kwargs)
+        response = self._create_with_backoff(kwargs)
         return from_chat_completion(response)
+
+    def _create_with_backoff(self, kwargs: dict, attempts: int = 6):
+        """Free tiers meter requests per minute; the SDK's own retries give up within seconds.
+        Wait out a 429 with a longer, capped backoff before failing the run."""
+        from openai import RateLimitError
+
+        delay = 10.0
+        for attempt in range(attempts):
+            try:
+                return self._client.chat.completions.create(**kwargs)
+            except RateLimitError:
+                if attempt == attempts - 1:
+                    raise
+                time.sleep(delay)
+                delay = min(delay * 2, 90.0)
 
 
 # ---------------------------------------------------------------------- request translation
@@ -113,11 +129,17 @@ def to_chat_messages(messages: list[dict]) -> list[dict]:
             continue
         if role == "assistant":
             text = "\n".join(b.get("text", "") for b in content if b.get("type") == "text").strip()
-            calls = [
-                {"id": b["id"], "type": "function",
-                 "function": {"name": b["name"], "arguments": json.dumps(b.get("input") or {})}}
-                for b in content if b.get("type") == "tool_use"
-            ]
+            calls = []
+            for b in content:
+                if b.get("type") != "tool_use":
+                    continue
+                call = {"id": b["id"], "type": "function",
+                        "function": {"name": b["name"], "arguments": json.dumps(b.get("input") or {})}}
+                if b.get("extra_content"):
+                    # Gemini 3.x returns a thought signature with each tool call and expects it back
+                    # on the next turn; other providers never set it.
+                    call["extra_content"] = b["extra_content"]
+                calls.append(call)
             msg: dict = {"role": "assistant", "content": text or None}
             if calls:
                 msg["tool_calls"] = calls
@@ -146,12 +168,17 @@ def from_chat_completion(response: Any) -> LLMResponse:
     if text:
         content.append({"type": "text", "text": text})
     for call in message.tool_calls or []:
-        content.append({
+        block = {
             "type": "tool_use",
             "id": call.id or f"call_{uuid.uuid4().hex[:12]}",
             "name": call.function.name,
             "input": _parse_arguments(call.function.arguments),
-        })
+        }
+        extra = getattr(call, "extra_content", None) or (call.model_extra or {}).get("extra_content") \
+            if hasattr(call, "model_extra") else getattr(call, "extra_content", None)
+        if extra:
+            block["extra_content"] = extra
+        content.append(block)
     finish = choice.finish_reason or "stop"
     stop_reason = {"tool_calls": "tool_use", "stop": "end_turn", "length": "max_tokens",
                    "content_filter": "refusal"}.get(finish, finish)

@@ -9,7 +9,7 @@
     supplypilot approvals reject <id>     tell the agent no and resume the run
     supplypilot orders                    open purchase and transfer orders
     supplypilot eval                      30 labelled scenarios through the workflow
-    supplypilot compare -c heuristic -c gemini:gemini-2.5-flash   several models, one table
+    supplypilot compare -c heuristic -c gemini:gemini-3.5-flash-lite   several models, one table
     supplypilot trace <run_id>            the run's spans (model turns, tool calls, blocks)
 """
 
@@ -244,7 +244,7 @@ def eval_cmd(out: Path = typer.Option(Path("eval_results.json"), help="Where to 
 @app.command("compare")
 def compare_cmd(
     candidates: list[str] = typer.Option(..., "--candidate", "-c",
-                                         help="backend[:model], e.g. heuristic, anthropic, gemini:gemini-2.5-flash, ollama:qwen3:4b"),
+                                         help="backend[:model], e.g. heuristic, anthropic, gemini:gemini-3.5-flash-lite, ollama:qwen3:4b"),
     out: Path = typer.Option(Path("docs/model-comparison.md")),
     reports_dir: Path = typer.Option(Path("eval_reports")),
 ) -> None:

@@ -37,7 +37,7 @@ def test_compare_renders_a_table(settings, tmp_path):
     md = to_markdown(reports)
     assert "heuristic policy (no LLM)" in md and "Decision accuracy by scenario kind" in md
     assert (tmp_path / "heuristic.json").exists()
-    assert price_per_1m("gemini-2.5-flash", "gemini") == (0.30, 2.50)
+    assert price_per_1m("gemini-3.5-flash-lite", "gemini") == (0.30, 2.50)
 
 
 def test_api_plan_approve_resume(settings, store):
