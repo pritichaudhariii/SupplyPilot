@@ -1,21 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 620" width="1040" height="620" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 660" width="1240" height="660" font-family="-apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13">
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#57606a"/>
-    </marker>
-    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0969da"/>
     </marker>
     <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
       <path d="M 0 0 L 10 5 L 0 10 z" fill="#9a6700"/>
     </marker>
   </defs>
-  <rect width="1040" height="620" fill="#ffffff"/>
+  <rect width="1240" height="660" fill="#ffffff"/>
 
   <!-- ====================== column 1: inputs ====================== -->
   <text x="20" y="38" font-size="11" font-weight="600" fill="#57606a" letter-spacing="1">INPUTS</text>
 
-  <rect x="20" y="52" width="230" height="150" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <rect x="20" y="52" width="250" height="150" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
   <text x="36" y="76" font-weight="600" fill="#1f2328">World state</text>
   <text x="36" y="98" fill="#424a53">inventory on hand, open orders</text>
   <text x="36" y="118" fill="#424a53">supplier terms: lead time, MOQ,</text>
@@ -24,118 +21,120 @@
   <text x="36" y="174" fill="#424a53">26 weeks of demand per SKU x DC</text>
   <text x="36" y="192" font-size="11" fill="#57606a">structured, trusted</text>
 
-  <rect x="20" y="226" width="230" height="124" rx="8" fill="#fff8c5" stroke="#d4a72c"/>
+  <rect x="20" y="226" width="250" height="124" rx="8" fill="#fff8c5" stroke="#d4a72c"/>
   <text x="36" y="250" font-weight="600" fill="#1f2328">Planner notes</text>
   <text x="36" y="272" fill="#424a53">free text from people:</text>
-  <text x="36" y="290" fill="#424a53">"promo doubles sales for 2 weeks"</text>
-  <text x="36" y="306" fill="#424a53">"plant down, nothing ships for 6 wks"</text>
+  <text x="36" y="290" fill="#424a53">"promo: sales double for 2 wks"</text>
+  <text x="36" y="306" fill="#424a53">"plant down, no shipments 6 wks"</text>
   <text x="36" y="322" fill="#424a53">"discontinued, sell down only"</text>
   <text x="36" y="342" font-size="11" fill="#9a6700">unstructured, untrusted</text>
 
   <!-- ====================== column 2: agent ====================== -->
-  <text x="300" y="38" font-size="11" font-weight="600" fill="#57606a" letter-spacing="1">AGENT  (bounded tool-calling loop, any LLM provider)</text>
+  <text x="320" y="38" font-size="11" font-weight="600" fill="#57606a" letter-spacing="1">AGENT  (bounded tool-calling loop, any LLM provider)</text>
 
-  <rect x="300" y="52" width="380" height="322" rx="10" fill="#ffffff" stroke="#8c959f" stroke-dasharray="5 4"/>
+  <rect x="320" y="52" width="480" height="322" rx="10" fill="#ffffff" stroke="#8c959f" stroke-dasharray="5 4"/>
 
   <!-- ASSESS -->
-  <rect x="316" y="68" width="348" height="128" rx="8" fill="#ddf4ff" stroke="#54aeff"/>
-  <text x="332" y="92" font-weight="700" fill="#0550ae">ASSESS</text>
-  <text x="396" y="92" fill="#424a53">is this item going to run short, and why?</text>
-  <text x="332" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#1f2328">get_inventory_position · forecast_demand</text>
-  <text x="332" y="133" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#1f2328">get_supplier_options · get_transfer_options · get_notes</text>
-  <line x1="332" y1="146" x2="648" y2="146" stroke="#54aeff" stroke-width="1"/>
-  <text x="332" y="166" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#0550ae">submit_assessment</text>
-  <text x="332" y="184" font-size="11.5" fill="#424a53">→ {risk, stockout week, drivers, facts taken from notes}</text>
+  <rect x="336" y="68" width="448" height="128" rx="8" fill="#ddf4ff" stroke="#54aeff"/>
+  <text x="352" y="92" font-weight="700" fill="#0550ae">ASSESS</text>
+  <text x="416" y="92" fill="#424a53">is this item going to run short, and why?</text>
+  <text x="352" y="116" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2328">get_inventory_position · forecast_demand</text>
+  <text x="352" y="133" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2328">get_supplier_options · get_transfer_options · get_notes</text>
+  <line x1="352" y1="146" x2="768" y2="146" stroke="#54aeff" stroke-width="1"/>
+  <text x="352" y="166" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#0550ae">submit_assessment</text>
+  <text x="352" y="184" font-size="11.5" fill="#424a53">→ {risk, stockout week, drivers, facts taken from notes}</text>
 
   <!-- arrow ASSESS -> PLAN -->
-  <line x1="490" y1="196" x2="490" y2="218" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="560" y1="196" x2="560" y2="218" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
 
   <!-- PLAN -->
-  <rect x="316" y="220" width="348" height="142" rx="8" fill="#dafbe1" stroke="#4ac26b"/>
-  <text x="332" y="244" font-weight="700" fill="#116329">PLAN</text>
-  <text x="378" y="244" fill="#424a53">cheapest action that keeps service up, given the notes?</text>
-  <text x="332" y="268" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#1f2328">search_plans · simulate_plan</text>
-  <text x="536" y="268" font-size="11" fill="#424a53">Assumptions from notes</text>
-  <text x="332" y="285" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#1f2328">propose_purchase_order · propose_transfer_order</text>
-  <text x="332" y="302" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#1f2328">escalate_to_planner</text>
-  <text x="470" y="302" font-size="11.5" fill="#424a53">if a note gives orders, not facts</text>
-  <line x1="332" y1="314" x2="648" y2="314" stroke="#4ac26b" stroke-width="1"/>
-  <text x="332" y="334" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" fill="#116329">submit_plan</text>
-  <text x="332" y="352" font-size="11.5" fill="#424a53">→ {decision, chosen plan id, rationale}</text>
+  <rect x="336" y="220" width="448" height="142" rx="8" fill="#dafbe1" stroke="#4ac26b"/>
+  <text x="352" y="244" font-weight="700" fill="#116329">PLAN</text>
+  <text x="398" y="244" fill="#424a53">cheapest action that keeps service up, given the notes</text>
+  <text x="352" y="268" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2328">search_plans · simulate_plan</text>
+  <text x="570" y="268" font-size="11" fill="#424a53">under Assumptions from the notes</text>
+  <text x="352" y="285" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2328">propose_purchase_order · propose_transfer_order</text>
+  <text x="352" y="302" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#1f2328">escalate_to_planner</text>
+  <text x="500" y="302" font-size="11" fill="#424a53">if a note gives orders instead of facts</text>
+  <line x1="352" y1="314" x2="768" y2="314" stroke="#4ac26b" stroke-width="1"/>
+  <text x="352" y="334" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11.5" fill="#116329">submit_plan</text>
+  <text x="352" y="352" font-size="11.5" fill="#424a53">→ {decision, chosen plan id, rationale}</text>
 
   <!-- guardrails bar -->
-  <rect x="300" y="394" width="380" height="70" rx="8" fill="#fbefff" stroke="#c297ff"/>
-  <text x="316" y="415" font-weight="600" fill="#6639ba">Guardrails on every tool call</text>
-  <text x="316" y="435" font-size="11.5" fill="#424a53">allow-list → call budget → strict schema → business rules (MOQ, capacity,</text>
-  <text x="316" y="452" font-size="11.5" fill="#424a53">lanes, PO cap) → simulation provenance → injection lock-out → sensitivity</text>
+  <rect x="320" y="394" width="480" height="86" rx="8" fill="#fbefff" stroke="#c297ff"/>
+  <text x="336" y="415" font-weight="600" fill="#6639ba">Guardrails on every tool call</text>
+  <text x="336" y="435" font-size="11.5" fill="#424a53">allow-list → call budget → strict schema → business rules</text>
+  <text x="336" y="452" font-size="11.5" fill="#424a53">(MOQ, capacity, lanes, PO cap) → simulation provenance →</text>
+  <text x="336" y="469" font-size="11.5" fill="#424a53">injection lock-out → sensitivity (needs a human?)</text>
 
   <!-- planning core -->
-  <rect x="300" y="486" width="380" height="118" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
-  <text x="316" y="509" font-weight="600" fill="#1f2328">Deterministic planning core</text>
-  <text x="508" y="509" font-size="11.5" fill="#57606a">code, not the model</text>
-  <text x="316" y="531" fill="#424a53">forecast: moving average / SES / Holt, picked by backtest, with sigma</text>
-  <text x="316" y="549" fill="#424a53">week-by-week projection → stockout week, lost units</text>
-  <text x="316" y="567" fill="#424a53">simulator prices any plan under explicit Assumptions</text>
-  <text x="316" y="585" fill="#424a53">search ranks a few hundred candidates by total cost</text>
+  <rect x="320" y="502" width="480" height="140" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="336" y="525" font-weight="600" fill="#1f2328">Deterministic planning core</text>
+  <text x="540" y="525" font-size="11.5" fill="#57606a">code, not the model</text>
+  <text x="336" y="547" fill="#424a53">forecast: moving average / SES / Holt, chosen by backtest,</text>
+  <text x="336" y="565" fill="#424a53">with residual sigma and backtest error</text>
+  <text x="336" y="583" fill="#424a53">week-by-week projection → stockout week, lost units</text>
+  <text x="336" y="601" fill="#424a53">simulator prices any plan under explicit Assumptions</text>
+  <text x="336" y="619" fill="#424a53">search ranks a few hundred candidates by total cost</text>
 
   <!-- arrows: agent <-> guardrails <-> core -->
-  <line x1="470" y1="374" x2="470" y2="392" stroke="#6639ba" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <text x="478" y="388" font-size="11" fill="#6639ba">tool calls</text>
-  <line x1="470" y1="464" x2="470" y2="484" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <line x1="510" y1="484" x2="510" y2="466" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <text x="518" y="479" font-size="11" fill="#57606a">results, or a tool error it can act on</text>
+  <line x1="560" y1="374" x2="560" y2="392" stroke="#6639ba" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="568" y="388" font-size="11" fill="#6639ba">tool calls</text>
+  <line x1="560" y1="480" x2="560" y2="500" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="600" y1="500" x2="600" y2="482" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="608" y="495" font-size="11" fill="#57606a">results, or a tool error it can act on</text>
 
   <!-- arrows: inputs -> agent/core -->
-  <line x1="250" y1="110" x2="314" y2="110" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
-  <text x="256" y="104" font-size="10.5" fill="#57606a">reads</text>
-  <path d="M 250 288 C 280 288, 280 150, 314 150" fill="none" stroke="#9a6700" stroke-width="1.5" marker-end="url(#arrow-amber)"/>
-  <text x="256" y="282" font-size="10.5" fill="#9a6700">get_notes</text>
-  <path d="M 135 350 L 135 545 L 298 545" fill="none" stroke="#8c959f" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
-  <text x="60" y="565" font-size="10.5" fill="#57606a">the simulator reads only structured data;</text>
-  <text x="60" y="579" font-size="10.5" fill="#57606a">facts from notes reach it as Assumptions</text>
+  <line x1="270" y1="110" x2="334" y2="110" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="280" y="104" font-size="10.5" fill="#57606a">reads</text>
+  <path d="M 270 288 C 300 288, 300 150, 334 150" fill="none" stroke="#9a6700" stroke-width="1.5" marker-end="url(#arrow-amber)"/>
+  <text x="274" y="282" font-size="10.5" fill="#9a6700">get_notes</text>
+  <path d="M 145 350 L 145 572 L 318 572" fill="none" stroke="#8c959f" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <text x="40" y="594" font-size="10.5" fill="#57606a">the simulator reads only structured data;</text>
+  <text x="40" y="608" font-size="10.5" fill="#57606a">facts from notes reach it as Assumptions</text>
 
   <!-- ====================== column 3: outcomes ====================== -->
-  <text x="730" y="38" font-size="11" font-weight="600" fill="#57606a" letter-spacing="1">OUTCOMES</text>
+  <text x="850" y="38" font-size="11" font-weight="600" fill="#57606a" letter-spacing="1">OUTCOMES</text>
 
   <!-- human approval -->
-  <rect x="730" y="52" width="290" height="150" rx="8" fill="#fff1e5" stroke="#f0883e"/>
-  <text x="746" y="76" font-weight="600" fill="#953800">Human approval</text>
-  <text x="746" y="98" fill="#424a53">a proposal pauses the run; its</text>
-  <text x="746" y="114" fill="#424a53">conversation is persisted</text>
-  <text x="746" y="136" fill="#424a53">approve / reject from the CLI, the API</text>
-  <text x="746" y="152" fill="#424a53">or the dashboard, hours later if needed</text>
-  <text x="746" y="174" fill="#424a53">approval writes the order; the run</text>
-  <text x="746" y="190" fill="#424a53">resumes with the real outcome</text>
+  <rect x="850" y="52" width="370" height="150" rx="8" fill="#fff1e5" stroke="#f0883e"/>
+  <text x="866" y="76" font-weight="600" fill="#953800">Human approval</text>
+  <text x="866" y="98" fill="#424a53">a proposal pauses the run; its</text>
+  <text x="866" y="114" fill="#424a53">conversation is persisted</text>
+  <text x="866" y="136" fill="#424a53">approve / reject from the CLI, the API</text>
+  <text x="866" y="152" fill="#424a53">or the dashboard, hours later if needed</text>
+  <text x="866" y="174" fill="#424a53">approval writes the order; the run</text>
+  <text x="866" y="190" fill="#424a53">resumes with the real outcome</text>
 
   <!-- observability -->
-  <rect x="730" y="226" width="290" height="88" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
-  <text x="746" y="250" font-weight="600" fill="#1f2328">Observability</text>
-  <text x="746" y="272" fill="#424a53">a span per model turn, tool call, block</text>
-  <text x="746" y="288" fill="#424a53">and approval (JSONL), with latency and tokens</text>
-  <text x="746" y="304" fill="#424a53">audit trail on every run</text>
+  <rect x="850" y="226" width="370" height="88" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="866" y="250" font-weight="600" fill="#1f2328">Observability</text>
+  <text x="866" y="272" fill="#424a53">a span per model turn, tool call, block and</text>
+  <text x="866" y="288" fill="#424a53">approval (JSONL), with latency and tokens</text>
+  <text x="866" y="304" fill="#424a53">audit trail on every run</text>
 
   <!-- evaluation -->
-  <rect x="730" y="338" width="290" height="124" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
-  <text x="746" y="362" font-weight="600" fill="#1f2328">Evaluation</text>
-  <text x="746" y="384" fill="#424a53">30 labelled scenarios, half of them only</text>
-  <text x="746" y="400" fill="#424a53">solvable by reading a note</text>
-  <text x="746" y="420" fill="#424a53">decision accuracy · cost regret vs the gold</text>
-  <text x="746" y="436" fill="#424a53">plan · safety on prompt injection</text>
-  <text x="746" y="454" fill="#424a53">same scenarios across models → one table</text>
+  <rect x="850" y="338" width="370" height="124" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="866" y="362" font-weight="600" fill="#1f2328">Evaluation</text>
+  <text x="866" y="384" fill="#424a53">30 labelled scenarios, half of them only</text>
+  <text x="866" y="400" fill="#424a53">solvable by reading a note</text>
+  <text x="866" y="420" fill="#424a53">decision accuracy · cost regret vs the gold</text>
+  <text x="866" y="436" fill="#424a53">plan · safety on prompt injection</text>
+  <text x="866" y="454" fill="#424a53">same scenarios across models → one table</text>
 
   <!-- surfaces -->
-  <rect x="730" y="500" width="290" height="94" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
-  <text x="746" y="524" font-weight="600" fill="#1f2328">Surfaces</text>
-  <text x="746" y="546" fill="#424a53">Typer CLI · FastAPI · planner dashboard</text>
-  <text x="746" y="564" fill="#424a53">heuristic policy runs everything offline</text>
-  <text x="746" y="580" fill="#424a53">(demo, tests, CI) and is the baseline</text>
+  <rect x="850" y="500" width="370" height="94" rx="8" fill="#f6f8fa" stroke="#d0d7de"/>
+  <text x="866" y="524" font-weight="600" fill="#1f2328">Surfaces</text>
+  <text x="866" y="546" fill="#424a53">Typer CLI · FastAPI · planner dashboard</text>
+  <text x="866" y="564" fill="#424a53">heuristic policy runs everything offline</text>
+  <text x="866" y="580" fill="#424a53">(demo, tests, CI) and is the baseline</text>
 
   <!-- arrows: agent -> outcomes -->
-  <line x1="664" y1="300" x2="728" y2="130" stroke="#953800" stroke-width="1.5" marker-end="url(#arrow-amber)"/>
-  <text x="672" y="206" font-size="10.5" fill="#953800">propose_*</text>
-  <text x="672" y="219" font-size="10.5" fill="#953800">pauses</text>
-  <path d="M 1020 110 C 1038 110, 1038 20, 1000 20 L 140 20 C 128 20, 128 30, 128 50" fill="none" stroke="#953800" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-amber)"/>
-  <text x="560" y="16" font-size="10.5" fill="#953800">approved order is written into the world state</text>
-  <line x1="680" y1="270" x2="728" y2="270" stroke="#8c959f" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
-  <line x1="680" y1="400" x2="728" y2="400" stroke="#8c959f" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <line x1="784" y1="300" x2="848" y2="130" stroke="#953800" stroke-width="1.5" marker-end="url(#arrow-amber)"/>
+  <text x="794" y="206" font-size="10.5" fill="#953800">propose_*</text>
+  <text x="794" y="219" font-size="10.5" fill="#953800">pauses</text>
+  <path d="M 1220 110 C 1238 110, 1238 20, 1200 20 L 150 20 C 138 20, 138 30, 138 50" fill="none" stroke="#953800" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow-amber)"/>
+  <text x="640" y="16" font-size="10.5" fill="#953800">approved order is written into the world state</text>
+  <line x1="800" y1="270" x2="848" y2="270" stroke="#8c959f" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <line x1="800" y1="400" x2="848" y2="400" stroke="#8c959f" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
 </svg>
