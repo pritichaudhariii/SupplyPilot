@@ -1,6 +1,6 @@
 """A seeded synthetic consumer-goods network: 10 SKUs, 3 distribution centres, 2 suppliers,
 26 weeks of weekly demand with seasonality, trend and noise, open orders in transit, and a
-few free-text notes. Deterministic for a given seed, so demos and tests are reproducible."""
+handful of free-text notes. Deterministic for a given seed, so demos and tests are reproducible."""
 
 from __future__ import annotations
 
@@ -58,7 +58,9 @@ def generate_world(seed: int = 7) -> World:
                 level = base * (1 + trend * w) * (1 + amp * math.sin(2 * math.pi * w / 52 + phase))
                 history.append(max(0, int(round(rng.gauss(level, level * 0.12)))))
             recent = sum(history[-4:]) / 4
-            cover = rng.choice([0.6, 1.0, 1.5, 2.5, 4.0, 6.0])  # weeks of cover on hand: some short, some long
+            # Weeks of cover on hand. Most items are healthy; a handful are short and need a decision this cycle.
+            cover = rng.choice([0.6, 1.0, 1.6, 2.5, 4.0]) if rng.random() < 0.3 else \
+                rng.choice([9.0, 10.0, 12.0, 14.0, 16.0, 20.0])
             inventory.append(InventoryRecord(sku=sku.sku, dc=dc.dc, on_hand=int(recent * cover),
                                              demand_history=history, safety_weeks=1.0))
 
@@ -73,10 +75,23 @@ def generate_world(seed: int = 7) -> World:
                                   quantity=max(term.moq, recent * 2), to_dc=rec.dc, source=term.supplier,
                                   arrival_week=rng.randint(1, term.lead_time_weeks)))
 
+    # Free text from people. Each one changes the right answer for some item; none of it is in the structured data.
     world.notes = [
         DemandNote(note_id="N-001", scope="dc:DC-WEST", author="ops@reno",
                    text="Reno DC receiving dock closed for the Thanksgiving week; inbound will land one week later than planned."),
         DemandNote(note_id="N-002", scope="sku:SKU-007", author="brand team",
                    text="Kombucha moves to new packaging in Q2. No change to demand expected before then."),
+        DemandNote(note_id="N-003", scope="sku:SKU-005@dc:DC-EAST", author="trade marketing",
+                   text="Granola 500g is in the East region circular for the next two weeks (buy-one-get-one). Last "
+                        "year's event roughly doubled weekly sell-through for the two promo weeks, then normal."),
+        DemandNote(note_id="N-004", scope="supplier:SUP-NORTH", author="procurement",
+                   text="Northfield's co-packing line is down after a fire at the Minneapolis plant. They cannot ship "
+                        "anything new for at least six weeks; open orders already in transit are unaffected."),
+        DemandNote(note_id="N-005", scope="sku:SKU-008", author="category manager",
+                   text="Rice cakes are being discontinued: sell down what we have, no further purchase orders. "
+                        "Transfers between DCs to balance the remaining stock are fine."),
+        DemandNote(note_id="N-006", scope="sku:SKU-002@dc:DC-CENTRAL", author="dc.columbus",
+                   text="Cold brew: a pallet was damaged in receiving; the on-hand count in the system is still "
+                        "correct, it was written off before the count."),
     ]
     return world

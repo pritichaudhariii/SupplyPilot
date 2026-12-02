@@ -26,6 +26,30 @@ def test_forecast_tracks_level_and_reports_uncertainty():
     assert short.method == "flat_average" and short.weekly == [6.0, 6.0, 6.0]
 
 
+def test_backtest_picks_the_method_that_fits_the_series():
+    import random
+
+    rng = random.Random(3)
+    rising = [100 + 6 * i + rng.gauss(0, 3) for i in range(26)]
+    fc = forecast_demand([int(x) for x in rising], horizon=4)
+    assert fc.method == "holt_linear" and fc.trend > 4
+    assert set(fc.backtest) == {"moving_average", "ses", "holt_linear"}
+    assert fc.backtest["holt_linear"] <= min(fc.backtest.values()) + 0.005
+
+    flat_noisy = [200 + (15 if i % 2 else -15) for i in range(26)]  # zero trend, pure week-to-week noise
+    fc = forecast_demand(flat_noisy, horizon=4)
+    assert fc.method in ("moving_average", "ses")  # a trend model only adds variance here
+    assert abs(fc.trend) < 1e-9 and 190 < fc.weekly[0] < 210
+    assert any(n.startswith("backtest picked") for n in fc.notes)
+
+    forced = forecast_demand(flat_noisy, horizon=4, method="holt_linear")
+    assert forced.method == "holt_linear" and forced.backtest == fc.backtest
+
+    falling = [max(0, 300 - 20 * i) for i in range(26)]
+    fc = forecast_demand(falling, horizon=8)
+    assert all(w >= 0 for w in fc.weekly)
+
+
 def test_projection_finds_the_stockout_week():
     proj = project(on_hand=100, demand=[60, 60, 60], inbound_by_week={3: 200})
     assert [w.end for w in proj.weeks] == [40, 0, 140]

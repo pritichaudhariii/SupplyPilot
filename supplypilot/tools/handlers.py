@@ -49,7 +49,7 @@ def forecast_demand_tool(ctx: ToolContext, inp: ForecastInput) -> dict:
     fc = forecast_demand(record.demand_history, inp.horizon_weeks)
     return {"sku": inp.sku, "dc": inp.dc, "history_last_8_weeks": record.demand_history[-8:],
             "weekly_forecast": fc.weekly, "sigma": fc.sigma, "backtest_mape": fc.backtest_mape,
-            "method": fc.method, "notes": fc.notes}
+            "method": fc.method, "backtest": fc.backtest, "notes": fc.notes}
 
 
 def get_supplier_options(ctx: ToolContext, inp: SupplierOptionsInput) -> dict:

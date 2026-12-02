@@ -107,6 +107,7 @@ def build_scenarios(seed: int = 7, variants: int = 3) -> list[Scenario]:
     for kind in KINDS:
         for v in range(variants):
             world = base.model_copy(deep=True)
+            world.notes = []  # the demo world's notes stay out of labelled scenarios
             true = Assumptions()
             gold_decision = None
             tags: list[str] = []

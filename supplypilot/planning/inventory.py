@@ -52,6 +52,7 @@ class Position:
             "open_orders": [o.model_dump(mode="json") for o in self.open_orders],
             "forecast": {"weekly": self.forecast.weekly, "sigma": self.forecast.sigma,
                          "backtest_mape": self.forecast.backtest_mape, "method": self.forecast.method,
+                         "backtest": self.forecast.backtest,
                          "notes": self.forecast.notes},
             "projection": self.projection.as_dict(),
         }
